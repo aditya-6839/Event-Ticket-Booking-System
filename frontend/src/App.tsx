@@ -4,6 +4,7 @@ import { Navbar } from './components/layout/Navbar';
 import { ProtectedRoute, AdminRoute } from './components/layout/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { DashboardPage } from './pages/DashboardPage';
 
 export function App() {
   return (
@@ -16,7 +17,7 @@ export function App() {
             <Route path="/register" element={<RegisterPage />} />
 
             <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<div className="p-8 text-center">Events Dashboard (Coming Next)</div>} />
+              <Route path="/" element={<DashboardPage />} />
               <Route path="/bookings" element={<div className="p-8 text-center">My Bookings (Coming Next)</div>} />
             </Route>
 
