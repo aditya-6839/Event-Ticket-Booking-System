@@ -1,6 +1,11 @@
 import type { Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
-import { bookTickets, addSeatsToEvent } from '../services/booking.service.js';
+import {
+  bookTickets,
+  addSeatsToEvent,
+  getMyBookings,
+  cancelBooking,
+} from '../services/booking.service.js';
 import { BadRequestError } from '../errors/AppError.js';
 
 const bookSchema = z.object({
@@ -36,6 +41,24 @@ export async function addSeats(req: Request, res: Response, next: NextFunction):
 
     const event = await addSeatsToEvent(String(req.params.id), parsed.data.seats);
     res.status(200).json(event);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function myBookings(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const bookings = await getMyBookings(req.user!.id);
+    res.status(200).json(bookings);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function cancel(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const booking = await cancelBooking(req.user!.id, String(req.params.id));
+    res.status(200).json(booking);
   } catch (error) {
     next(error);
   }
