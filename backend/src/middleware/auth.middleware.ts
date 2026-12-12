@@ -1,0 +1,48 @@
+import type { Request, Response, NextFunction } from 'express';
+import jwt from 'jsonwebtoken';
+import { env } from '../config/env.js';
+import { UnauthorizedError, ForbiddenError } from '../errors/AppError.js';
+import type { UserRole } from '../models/user.model.js';
+
+declare global {
+  namespace Express {
+    interface Request {
+      user?: {
+        id: string;
+        role: UserRole;
+      };
+    }
+  }
+}
+
+interface JwtPayload {
+  sub: string;
+  role: UserRole;
+}
+
+export function authenticate(req: Request, _res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    next(new UnauthorizedError('Authentication token required'));
+    return;
+  }
+
+  const token = authHeader.slice(7);
+  try {
+    const payload = jwt.verify(token, env.jwtSecret) as JwtPayload;
+    req.user = { id: payload.sub, role: payload.role };
+    next();
+  } catch {
+    next(new UnauthorizedError('Invalid or expired token'));
+  }
+}
+
+export function requireRole(role: UserRole) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.user || req.user.role !== role) {
+      next(new ForbiddenError('Insufficient permissions'));
+      return;
+    }
+    next();
+  };
+}
