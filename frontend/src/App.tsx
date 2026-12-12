@@ -5,6 +5,8 @@ import { ProtectedRoute, AdminRoute } from './components/layout/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
+import { AdminEventsPage } from './pages/AdminEventsPage';
 
 export function App() {
   return (
@@ -18,11 +20,11 @@ export function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/" element={<DashboardPage />} />
-              <Route path="/bookings" element={<div className="p-8 text-center">My Bookings (Coming Next)</div>} />
+              <Route path="/bookings" element={<MyBookingsPage />} />
             </Route>
 
             <Route element={<AdminRoute />}>
-              <Route path="/admin" element={<div className="p-8 text-center">Admin Panel (Coming Next)</div>} />
+              <Route path="/admin" element={<AdminEventsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

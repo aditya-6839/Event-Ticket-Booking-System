@@ -34,3 +34,35 @@ export async function bookTicketsApi(eventId: string, tickets: number): Promise<
   const { data } = await api.post<BookingItem>(`/events/${eventId}/book`, { tickets });
   return data;
 }
+
+export interface EventPayload {
+  code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  dateTime: string;
+  ticketPrice: number;
+  seatsAvailable: number;
+}
+
+export async function createEventApi(payload: EventPayload): Promise<EventItem> {
+  const { data } = await api.post<EventItem>('/events', payload);
+  return data;
+}
+
+export async function updateEventApi(
+  eventId: string,
+  payload: Partial<EventPayload>
+): Promise<EventItem> {
+  const { data } = await api.put<EventItem>(`/events/${eventId}`, payload);
+  return data;
+}
+
+export async function deleteEventApi(eventId: string): Promise<void> {
+  await api.delete(`/events/${eventId}`);
+}
+
+export async function addSeatsApi(eventId: string, seats: number): Promise<EventItem> {
+  const { data } = await api.post<EventItem>(`/events/${eventId}/add-seats`, { seats });
+  return data;
+}
