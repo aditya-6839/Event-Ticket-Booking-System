@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SyntheticEvent } from 'react';
 import { X } from 'lucide-react';
 import type { EventItem } from '../../types';
 import { bookTicketsApi } from '../../api/events.api';
@@ -10,16 +10,27 @@ interface BookModalProps {
 }
 
 export function BookModal({ event, onClose, onSuccess }: BookModalProps) {
-  const [tickets, setTickets] = useState(1);
+  const [ticketsInput, setTicketsInput] = useState('1');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = async (e: FormEvent) => {
+  const rawCount = Number(ticketsInput);
+  const isWholePositive = Number.isInteger(rawCount) && rawCount >= 1;
+  const exceedsSeats = isWholePositive && rawCount > event.seatsAvailable;
+  const isValid = isWholePositive && !exceedsSeats;
+  const displayTickets = isWholePositive ? rawCount : 1;
+
+  const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
     setError('');
+    const count = Math.floor(Number(ticketsInput));
+    if (!Number.isInteger(count) || count < 1 || count > event.seatsAvailable) {
+      setError(`Please enter a whole number between 1 and ${event.seatsAvailable}.`);
+      return;
+    }
     setLoading(true);
     try {
-      await bookTicketsApi(event._id, tickets);
+      await bookTicketsApi(event._id, count);
       onSuccess();
     } catch (err: unknown) {
       const msg =
@@ -63,16 +74,24 @@ export function BookModal({ event, onClose, onSuccess }: BookModalProps) {
               max={event.seatsAvailable}
               step={1}
               required
-              value={tickets}
-              onChange={(e) => setTickets(Math.max(1, Number(e.target.value)))}
+              value={ticketsInput}
+              onChange={(e) => {
+                setError('');
+                setTicketsInput(e.target.value);
+              }}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
+            {exceedsSeats && (
+              <p className="mt-1 text-xs text-red-600">
+                Not enough seats available. Only {event.seatsAvailable} seat(s) left.
+              </p>
+            )}
           </div>
 
           <div className="bg-slate-50 p-3 rounded-lg flex items-center justify-between">
             <span className="text-sm text-slate-600">Total Price</span>
             <span className="text-lg font-bold text-indigo-600">
-              ₹{event.ticketPrice * tickets}
+              ₹{event.ticketPrice * displayTickets}
             </span>
           </div>
 
@@ -86,7 +105,7 @@ export function BookModal({ event, onClose, onSuccess }: BookModalProps) {
             </button>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || !isValid}
               className="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Booking...' : 'Confirm Booking'}

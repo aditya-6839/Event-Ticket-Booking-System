@@ -10,14 +10,24 @@ import {
 } from '../api/events.api';
 import type { EventCategory, EventItem } from '../types';
 
-const emptyForm: EventPayload = {
+interface EventFormState {
+  code: string;
+  name: string;
+  venue: string;
+  category: EventCategory;
+  dateTime: string;
+  ticketPrice: string;
+  seatsAvailable: string;
+}
+
+const emptyForm: EventFormState = {
   code: '',
   name: '',
   venue: '',
   category: 'concert',
   dateTime: '',
-  ticketPrice: 0,
-  seatsAvailable: 0,
+  ticketPrice: '',
+  seatsAvailable: '',
 };
 
 export function AdminEventsPage() {
@@ -25,11 +35,11 @@ export function AdminEventsPage() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<EventPayload>(emptyForm);
+  const [form, setForm] = useState<EventFormState>(emptyForm);
   const [formError, setFormError] = useState('');
 
   const [seatsEvent, setSeatsEvent] = useState<EventItem | null>(null);
-  const [seatsToAdd, setSeatsToAdd] = useState(10);
+  const [seatsToAdd, setSeatsToAdd] = useState('');
 
   const fetchEvents = async () => {
     setLoading(true);
@@ -60,8 +70,8 @@ export function AdminEventsPage() {
       venue: evt.venue,
       category: evt.category,
       dateTime: evt.dateTime.slice(0, 16),
-      ticketPrice: evt.ticketPrice,
-      seatsAvailable: evt.seatsAvailable,
+      ticketPrice: String(evt.ticketPrice),
+      seatsAvailable: String(evt.seatsAvailable),
     });
     setFormError('');
     setShowForm(true);
@@ -70,8 +80,34 @@ export function AdminEventsPage() {
   const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setFormError('');
+
+    const price = Number(form.ticketPrice);
+    const seats = Number(form.seatsAvailable);
+
+    if (form.ticketPrice.trim() === '' || Number.isNaN(price) || price < 0) {
+      setFormError('Ticket price must be a valid number (0 or greater).');
+      return;
+    }
+    if (
+      form.seatsAvailable.trim() === '' ||
+      Number.isNaN(seats) ||
+      !Number.isInteger(seats) ||
+      seats < 0
+    ) {
+      setFormError('Seats available must be a whole number (0 or greater).');
+      return;
+    }
+
     try {
-      const payload = { ...form, dateTime: new Date(form.dateTime).toISOString() };
+      const payload: EventPayload = {
+        code: form.code.trim(),
+        name: form.name.trim(),
+        venue: form.venue.trim(),
+        category: form.category,
+        dateTime: new Date(form.dateTime).toISOString(),
+        ticketPrice: price,
+        seatsAvailable: seats,
+      };
       if (editingId) {
         await updateEventApi(editingId, payload);
       } else {
@@ -96,7 +132,9 @@ export function AdminEventsPage() {
   const handleAddSeats = async (e: FormEvent) => {
     e.preventDefault();
     if (!seatsEvent) return;
-    await addSeatsApi(seatsEvent._id, seatsToAdd);
+    const count = Math.floor(Number(seatsToAdd));
+    if (!Number.isInteger(count) || count < 1) return;
+    await addSeatsApi(seatsEvent._id, count);
     setSeatsEvent(null);
     fetchEvents();
   };
@@ -143,7 +181,7 @@ export function AdminEventsPage() {
                     <button
                       onClick={() => {
                         setSeatsEvent(evt);
-                        setSeatsToAdd(10);
+                        setSeatsToAdd(String(evt.seatsAvailable));
                       }}
                       title="Add Seats"
                       className="inline-flex items-center p-1.5 text-emerald-600 hover:bg-emerald-50 rounded cursor-pointer"
@@ -176,88 +214,128 @@ export function AdminEventsPage() {
         <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
           <form
             onSubmit={handleSave}
-            className="bg-white rounded-2xl max-w-md w-full p-6 space-y-3 shadow-xl"
+            className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl"
           >
-            <h2 className="text-lg font-bold text-slate-900">
-              {editingId ? 'Edit Event' : 'Create Event'}
+            <h2 className="text-xl font-bold text-slate-900">
+              {editingId ? 'Edit Event' : 'Create New Event'}
             </h2>
             {formError && (
-              <div className="p-2.5 rounded bg-red-50 text-red-700 text-xs">{formError}</div>
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
+                {formError}
+              </div>
             )}
-            <input
-              type="text"
-              required
-              placeholder="Event Code (e.g. ROCK-01)"
-              value={form.code}
-              onChange={(e) => setForm({ ...form, code: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Event Name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
-            <input
-              type="text"
-              required
-              placeholder="Venue"
-              value={form.venue}
-              onChange={(e) => setForm({ ...form, venue: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
-            <select
-              value={form.category}
-              onChange={(e) => setForm({ ...form, category: e.target.value as EventCategory })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
-            >
-              <option value="concert">Concert</option>
-              <option value="conference">Conference</option>
-              <option value="sports">Sports</option>
-              <option value="theatre">Theatre</option>
-            </select>
-            <input
-              type="datetime-local"
-              required
-              value={form.dateTime}
-              onChange={(e) => setForm({ ...form, dateTime: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
-            />
-            <div className="flex gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Event Code
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. ROCK-01"
+                  value={form.code}
+                  onChange={(e) => setForm({ ...form, code: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">Category</label>
+                <select
+                  value={form.category}
+                  onChange={(e) => setForm({ ...form, category: e.target.value as EventCategory })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="concert">Concert</option>
+                  <option value="conference">Conference</option>
+                  <option value="sports">Sports</option>
+                  <option value="theatre">Theatre</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Event Name</label>
               <input
-                type="number"
-                min={0}
+                type="text"
                 required
-                placeholder="Price"
-                value={form.ticketPrice}
-                onChange={(e) => setForm({ ...form, ticketPrice: Number(e.target.value) })}
-                className="w-1/2 px-3 py-2 border border-slate-300 rounded-lg text-sm"
-              />
-              <input
-                type="number"
-                min={0}
-                required
-                placeholder="Seats"
-                value={form.seatsAvailable}
-                onChange={(e) => setForm({ ...form, seatsAvailable: Number(e.target.value) })}
-                className="w-1/2 px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                placeholder="e.g. Rock Night Live"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Venue</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Main Arena, Mumbai"
+                value={form.venue}
+                onChange={(e) => setForm({ ...form, venue: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Date &amp; Time
+              </label>
+              <input
+                type="datetime-local"
+                required
+                value={form.dateTime}
+                onChange={(e) => setForm({ ...form, dateTime: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Ticket Price (₹)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step="any"
+                  required
+                  placeholder="e.g. 1500"
+                  value={form.ticketPrice}
+                  onChange={(e) => setForm({ ...form, ticketPrice: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-600 mb-1">
+                  Seats Available
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  required
+                  placeholder="e.g. 100"
+                  value={form.seatsAvailable}
+                  onChange={(e) => setForm({ ...form, seatsAvailable: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowForm(false)}
-                className="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
+                className="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-lg cursor-pointer"
+                className="px-4 py-2 text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg cursor-pointer"
               >
-                Save
+                {editingId ? 'Save Changes' : 'Create Event'}
               </button>
             </div>
           </form>
@@ -271,12 +349,17 @@ export function AdminEventsPage() {
             className="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-xl"
           >
             <h2 className="text-lg font-bold text-slate-900">Add Seats — {seatsEvent.name}</h2>
+            <p className="text-xs text-slate-500">
+              Current seats available: <strong>{seatsEvent.seatsAvailable}</strong>
+            </p>
             <input
               type="number"
               min={1}
+              step={1}
               required
+              placeholder="Enter seats to add"
               value={seatsToAdd}
-              onChange={(e) => setSeatsToAdd(Number(e.target.value))}
+              onChange={(e) => setSeatsToAdd(e.target.value)}
               className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
             />
             <div className="flex justify-end gap-2">
