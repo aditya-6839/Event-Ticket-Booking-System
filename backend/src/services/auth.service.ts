@@ -18,7 +18,7 @@ export interface AuthResult {
 
 export function signToken(userId: string, role: UserRole): string {
   return jwt.sign({ sub: userId, role }, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn as jwt.SignOptions['expiresIn'],
+    expiresIn: env.jwtExpiresIn as NonNullable<jwt.SignOptions['expiresIn']>,
   });
 }
 

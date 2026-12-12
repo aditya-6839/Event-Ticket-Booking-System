@@ -9,17 +9,17 @@ export interface CreateEventInput {
   dateTime: Date;
   ticketPrice: number;
   seatsAvailable: number;
-  createdBy?: string;
+  createdBy?: string | undefined;
 }
 
 export interface UpdateEventInput {
-  code?: string;
-  name?: string;
-  venue?: string;
-  category?: EventCategory;
-  dateTime?: Date;
-  ticketPrice?: number;
-  seatsAvailable?: number;
+  code?: string | undefined;
+  name?: string | undefined;
+  venue?: string | undefined;
+  category?: EventCategory | undefined;
+  dateTime?: Date | undefined;
+  ticketPrice?: number | undefined;
+  seatsAvailable?: number | undefined;
 }
 
 export async function createEvent(input: CreateEventInput): Promise<IEvent> {
@@ -29,9 +29,11 @@ export async function createEvent(input: CreateEventInput): Promise<IEvent> {
     throw new ConflictError('Event code already exists');
   }
 
+  const { createdBy, ...rest } = input;
   return Event.create({
-    ...input,
+    ...rest,
     code: normalizedCode,
+    ...(createdBy ? { createdBy } : {}),
   });
 }
 
@@ -57,13 +59,13 @@ export async function updateEvent(id: string, input: UpdateEventInput): Promise<
 }
 
 export interface SearchEventsFilter {
-  name?: string;
-  venue?: string;
-  category?: EventCategory;
-  startDate?: Date;
-  endDate?: Date;
-  minPrice?: number;
-  maxPrice?: number;
+  name?: string | undefined;
+  venue?: string | undefined;
+  category?: EventCategory | undefined;
+  startDate?: Date | undefined;
+  endDate?: Date | undefined;
+  minPrice?: number | undefined;
+  maxPrice?: number | undefined;
 }
 
 export async function searchEvents(filter: SearchEventsFilter): Promise<IEvent[]> {
