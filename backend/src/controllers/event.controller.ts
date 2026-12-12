@@ -1,0 +1,74 @@
+import type { Request, Response, NextFunction } from 'express';
+import { z } from 'zod';
+import {
+  createEvent,
+  listUpcomingEvents,
+  updateEvent,
+  deleteEvent,
+} from '../services/event.service.js';
+import { BadRequestError } from '../errors/AppError.js';
+
+const categoryEnum = z.enum(['concert', 'conference', 'sports', 'theatre']);
+
+const createEventSchema = z.object({
+  code: z.string().trim().min(1, 'Event code is required'),
+  name: z.string().trim().min(1, 'Event name is required'),
+  venue: z.string().trim().min(1, 'Venue is required'),
+  category: categoryEnum,
+  dateTime: z.coerce.date(),
+  ticketPrice: z.number().min(0, 'Ticket price must be >= 0'),
+  seatsAvailable: z.number().int().min(0, 'Seats available must be a non-negative integer'),
+});
+
+const updateEventSchema = createEventSchema.partial();
+
+export async function create(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const parsed = createEventSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const message = parsed.error.issues.map((i) => i.message).join(', ');
+      throw new BadRequestError(message, 'VALIDATION_ERROR');
+    }
+
+    const event = await createEvent({
+      ...parsed.data,
+      createdBy: req.user?.id,
+    });
+    res.status(201).json(event);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function list(_req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const events = await listUpcomingEvents();
+    res.status(200).json(events);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function update(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const parsed = updateEventSchema.safeParse(req.body);
+    if (!parsed.success) {
+      const message = parsed.error.issues.map((i) => i.message).join(', ');
+      throw new BadRequestError(message, 'VALIDATION_ERROR');
+    }
+
+    const event = await updateEvent(String(req.params.id), parsed.data);
+    res.status(200).json(event);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function remove(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    await deleteEvent(String(req.params.id));
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
