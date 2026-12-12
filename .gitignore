@@ -21,3 +21,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Local seed reference (not pushed)
+SEED_DATA.md
