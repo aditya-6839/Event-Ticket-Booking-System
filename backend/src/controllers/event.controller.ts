@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   createEvent,
   listUpcomingEvents,
+  searchEvents,
   updateEvent,
   deleteEvent,
 } from '../services/event.service.js';
@@ -35,6 +36,31 @@ export async function create(req: Request, res: Response, next: NextFunction): P
       createdBy: req.user?.id,
     });
     res.status(201).json(event);
+  } catch (error) {
+    next(error);
+  }
+}
+
+const searchEventsSchema = z.object({
+  name: z.string().trim().min(1).optional(),
+  venue: z.string().trim().min(1).optional(),
+  category: categoryEnum.optional(),
+  startDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().optional(),
+  minPrice: z.coerce.number().min(0).optional(),
+  maxPrice: z.coerce.number().min(0).optional(),
+});
+
+export async function search(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const parsed = searchEventsSchema.safeParse(req.query);
+    if (!parsed.success) {
+      const message = parsed.error.issues.map((i) => i.message).join(', ');
+      throw new BadRequestError(message, 'VALIDATION_ERROR');
+    }
+
+    const events = await searchEvents(parsed.data);
+    res.status(200).json(events);
   } catch (error) {
     next(error);
   }
