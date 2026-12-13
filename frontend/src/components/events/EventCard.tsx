@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Calendar, MapPin, Ticket } from 'lucide-react';
 import type { EventItem } from '../../types';
 
@@ -30,7 +31,11 @@ export function EventCard({ event, onBook }: EventCardProps) {
           <span className="text-xs font-mono text-slate-400">{event.code}</span>
         </div>
 
-        <h3 className="text-lg font-bold text-slate-900 mb-2">{event.name}</h3>
+        <Link to={`/events/${event._id}`} className="block group">
+          <h3 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
+            {event.name}
+          </h3>
+        </Link>
 
         <div className="space-y-1.5 text-sm text-slate-600 mb-4">
           <p className="flex items-center gap-2">

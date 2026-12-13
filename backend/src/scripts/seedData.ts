@@ -1,15 +1,17 @@
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
-import { env } from '../config/env.js';
 import { connectDB, disconnectDB } from '../config/db.js';
 import { User } from '../models/user.model.js';
 import { Event } from '../models/event.model.js';
 import { Booking } from '../models/booking.model.js';
 
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/event_ticket_booking';
+
 const daysFromNow = (days: number) =>
   new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 
 async function seedData(): Promise<void> {
-  await connectDB(env.mongoUri);
+  await connectDB(MONGO_URI);
 
   const passwordHash = await bcrypt.hash('password123', 10);
   const adminHash = await bcrypt.hash('admin123456', 10);

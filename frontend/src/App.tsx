@@ -5,6 +5,7 @@ import { ProtectedRoute, AdminRoute } from './components/layout/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { EventDetailPage } from './pages/EventDetailPage';
 import { MyBookingsPage } from './pages/MyBookingsPage';
 import { AdminEventsPage } from './pages/AdminEventsPage';
 
@@ -15,11 +16,12 @@ export function App() {
         <div className="min-h-screen bg-slate-50 text-slate-900">
           <Navbar />
           <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/events/:id" element={<EventDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
 
             <Route element={<ProtectedRoute />}>
-              <Route path="/" element={<DashboardPage />} />
               <Route path="/bookings" element={<MyBookingsPage />} />
             </Route>
 

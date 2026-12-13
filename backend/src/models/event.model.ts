@@ -5,6 +5,9 @@ export type EventCategory = 'concert' | 'conference' | 'sports' | 'theatre';
 export interface IEvent extends Document {
   code: string;
   name: string;
+  description?: string;
+  organizer?: string;
+  imageUrl?: string;
   venue: string;
   category: EventCategory;
   dateTime: Date;
@@ -28,6 +31,21 @@ const eventSchema = new Schema<IEvent>(
       type: String,
       required: true,
       trim: true,
+    },
+    description: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    organizer: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    imageUrl: {
+      type: String,
+      trim: true,
+      default: '',
     },
     venue: {
       type: String,

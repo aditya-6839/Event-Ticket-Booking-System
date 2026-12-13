@@ -260,4 +260,27 @@ describe('Events CRUD', () => {
       .set('Authorization', `Bearer ${adminToken}`);
     expect(notFound.status).toBe(404);
   });
+
+  it('GET /api/events/:id - returns event details publicly without auth', async () => {
+    await setupTokens();
+    const created = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        code: 'DET-1',
+        name: 'Detailed Event',
+        description: 'Full description of the event',
+        organizer: 'EventPass Org',
+        venue: 'Grand Hall',
+        category: 'concert',
+        dateTime: futureDate(5),
+        ticketPrice: 500,
+        seatsAvailable: 50,
+      });
+
+    const res = await request(app).get(`/api/events/${created.body._id}`);
+    expect(res.status).toBe(200);
+    expect(res.body.description).toBe('Full description of the event');
+    expect(res.body.organizer).toBe('EventPass Org');
+  });
 });

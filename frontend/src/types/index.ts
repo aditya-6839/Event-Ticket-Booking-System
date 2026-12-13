@@ -18,6 +18,9 @@ export interface EventItem {
   _id: string;
   code: string;
   name: string;
+  description?: string;
+  organizer?: string;
+  imageUrl?: string;
   venue: string;
   category: EventCategory;
   dateTime: string;

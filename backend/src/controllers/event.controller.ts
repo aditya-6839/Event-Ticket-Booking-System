@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   createEvent,
   listUpcomingEvents,
+  getEventById,
   searchEvents,
   updateEvent,
   deleteEvent,
@@ -14,6 +15,9 @@ const categoryEnum = z.enum(['concert', 'conference', 'sports', 'theatre']);
 const createEventSchema = z.object({
   code: z.string().trim().min(1, 'Event code is required'),
   name: z.string().trim().min(1, 'Event name is required'),
+  description: z.string().trim().optional(),
+  organizer: z.string().trim().optional(),
+  imageUrl: z.string().trim().optional(),
   venue: z.string().trim().min(1, 'Venue is required'),
   category: categoryEnum,
   dateTime: z.coerce.date(),
@@ -70,6 +74,15 @@ export async function list(_req: Request, res: Response, next: NextFunction): Pr
   try {
     const events = await listUpcomingEvents();
     res.status(200).json(events);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getById(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const event = await getEventById(String(req.params.id));
+    res.status(200).json(event);
   } catch (error) {
     next(error);
   }

@@ -4,6 +4,7 @@ import { getEventsApi, searchEventsApi, type SearchFilters } from '../api/events
 import type { EventItem } from '../types';
 import { EventCard } from '../components/events/EventCard';
 import { BookModal } from '../components/events/BookModal';
+import { useAuth } from '../context/AuthContext';
 
 const emptyFilters: SearchFilters = {
   name: '',
@@ -16,6 +17,7 @@ const emptyFilters: SearchFilters = {
 };
 
 export function DashboardPage() {
+  const { isAuthenticated } = useAuth();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [filters, setFilters] = useState<SearchFilters>(emptyFilters);
   const [loading, setLoading] = useState(true);
@@ -161,7 +163,18 @@ export function DashboardPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {events.map((event) => (
-            <EventCard key={event._id} event={event} onBook={setSelectedEvent} />
+            <EventCard
+              key={event._id}
+              event={event}
+              onBook={(evt) => {
+                if (!isAuthenticated) {
+                  setToast('Please login first to book tickets.');
+                  setTimeout(() => setToast(''), 3500);
+                  return;
+                }
+                setSelectedEvent(evt);
+              }}
+            />
           ))}
         </div>
       )}

@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { env } from '../config/env.js';
 import { UnauthorizedError, ForbiddenError } from '../errors/AppError.js';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
 import type { UserRole } from '../models/user.model.js';
 
 declare global {
@@ -29,7 +30,7 @@ export function authenticate(req: Request, _res: Response, next: NextFunction): 
 
   const token = authHeader.slice(7);
   try {
-    const payload = jwt.verify(token, env.jwtSecret) as JwtPayload;
+    const payload = jwt.verify(token, JWT_SECRET) as JwtPayload;
     req.user = { id: payload.sub, role: payload.role };
     next();
   } catch {

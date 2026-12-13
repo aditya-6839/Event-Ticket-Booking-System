@@ -2,7 +2,11 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User, type UserRole } from '../models/user.model.js';
 import { ConflictError, UnauthorizedError } from '../errors/AppError.js';
-import { env } from '../config/env.js';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'dev-secret-change-in-production';
+const JWT_EXPIRES_IN = (process.env.JWT_EXPIRES_IN || '7d') as NonNullable<
+  jwt.SignOptions['expiresIn']
+>;
 
 export interface SafeUser {
   id: string;
@@ -17,8 +21,8 @@ export interface AuthResult {
 }
 
 export function signToken(userId: string, role: UserRole): string {
-  return jwt.sign({ sub: userId, role }, env.jwtSecret, {
-    expiresIn: env.jwtExpiresIn as NonNullable<jwt.SignOptions['expiresIn']>,
+  return jwt.sign({ sub: userId, role }, JWT_SECRET, {
+    expiresIn: JWT_EXPIRES_IN,
   });
 }
 

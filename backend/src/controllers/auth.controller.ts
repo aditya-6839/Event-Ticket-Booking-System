@@ -3,10 +3,17 @@ import { z } from 'zod';
 import { registerUser, loginUser } from '../services/auth.service.js';
 import { BadRequestError } from '../errors/AppError.js';
 
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
 const registerSchema = z.object({
   name: z.string().trim().min(1, 'Name is required'),
   email: z.string().trim().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z
+    .string()
+    .regex(
+      passwordRegex,
+      'Password must be at least 8 characters and include uppercase, lowercase, number, and special character'
+    ),
 });
 
 export async function register(req: Request, res: Response, next: NextFunction): Promise<void> {

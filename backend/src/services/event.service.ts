@@ -4,6 +4,9 @@ import { ConflictError, NotFoundError } from '../errors/AppError.js';
 export interface CreateEventInput {
   code: string;
   name: string;
+  description?: string | undefined;
+  organizer?: string | undefined;
+  imageUrl?: string | undefined;
   venue: string;
   category: EventCategory;
   dateTime: Date;
@@ -15,6 +18,9 @@ export interface CreateEventInput {
 export interface UpdateEventInput {
   code?: string | undefined;
   name?: string | undefined;
+  description?: string | undefined;
+  organizer?: string | undefined;
+  imageUrl?: string | undefined;
   venue?: string | undefined;
   category?: EventCategory | undefined;
   dateTime?: Date | undefined;
@@ -29,16 +35,27 @@ export async function createEvent(input: CreateEventInput): Promise<IEvent> {
     throw new ConflictError('Event code already exists');
   }
 
-  const { createdBy, ...rest } = input;
+  const { createdBy, description, organizer, imageUrl, ...rest } = input;
   return Event.create({
     ...rest,
     code: normalizedCode,
+    ...(description !== undefined ? { description } : {}),
+    ...(organizer !== undefined ? { organizer } : {}),
+    ...(imageUrl !== undefined ? { imageUrl } : {}),
     ...(createdBy ? { createdBy } : {}),
   });
 }
 
 export async function listUpcomingEvents(): Promise<IEvent[]> {
   return Event.find({ dateTime: { $gt: new Date() } }).sort({ dateTime: 1 });
+}
+
+export async function getEventById(id: string): Promise<IEvent> {
+  const event = await Event.findById(id);
+  if (!event) {
+    throw new NotFoundError('Event not found');
+  }
+  return event;
 }
 
 export async function updateEvent(id: string, input: UpdateEventInput): Promise<IEvent> {

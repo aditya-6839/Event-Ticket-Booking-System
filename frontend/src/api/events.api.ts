@@ -16,6 +16,11 @@ export async function getEventsApi(): Promise<EventItem[]> {
   return data;
 }
 
+export async function getEventByIdApi(eventId: string): Promise<EventItem> {
+  const { data } = await api.get<EventItem>(`/events/${eventId}`);
+  return data;
+}
+
 export async function searchEventsApi(filters: SearchFilters): Promise<EventItem[]> {
   const params: Record<string, string> = {};
   if (filters.name) params.name = filters.name;

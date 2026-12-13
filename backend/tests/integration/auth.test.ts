@@ -17,11 +17,22 @@ afterAll(async () => {
 });
 
 describe('POST /api/auth/register', () => {
+  it('should reject weak password (missing uppercase/number/special or < 8 chars) with 400', async () => {
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Alice',
+      email: 'weak@example.com',
+      password: 'password123',
+    });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBeDefined();
+  });
+
   it('should register a new user and return 201 without passwordHash', async () => {
     const res = await request(app).post('/api/auth/register').send({
       name: 'Alice',
       email: 'alice@example.com',
-      password: 'password123',
+      password: 'Password@123',
     });
 
     expect(res.status).toBe(201);
@@ -52,13 +63,13 @@ describe('POST /api/auth/register', () => {
     await request(app).post('/api/auth/register').send({
       name: 'Alice',
       email: 'alice@example.com',
-      password: 'password123',
+      password: 'Password@123',
     });
 
     const res = await request(app).post('/api/auth/register').send({
       name: 'Alice Two',
       email: 'alice@example.com',
-      password: 'password456',
+      password: 'Password@456',
     });
 
     expect(res.status).toBe(409);
@@ -69,7 +80,7 @@ describe('POST /api/auth/register', () => {
     const res = await request(app).post('/api/auth/register').send({
       name: 'Mallory',
       email: 'mallory@example.com',
-      password: 'password123',
+      password: 'Password@123',
       role: 'admin',
     });
 
@@ -83,12 +94,12 @@ describe('POST /api/auth/login', () => {
     await request(app).post('/api/auth/register').send({
       name: 'Bob',
       email: 'bob@example.com',
-      password: 'password123',
+      password: 'Password@123',
     });
 
     const res = await request(app).post('/api/auth/login').send({
       email: 'bob@example.com',
-      password: 'password123',
+      password: 'Password@123',
     });
 
     expect(res.status).toBe(200);
@@ -101,7 +112,7 @@ describe('POST /api/auth/login', () => {
     await request(app).post('/api/auth/register').send({
       name: 'Bob',
       email: 'bob@example.com',
-      password: 'password123',
+      password: 'Password@123',
     });
 
     const res = await request(app).post('/api/auth/login').send({

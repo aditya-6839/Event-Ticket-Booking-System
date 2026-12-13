@@ -19,7 +19,7 @@ export function Navbar() {
           <span>EventPass</span>
         </Link>
 
-        {isAuthenticated && (
+        {isAuthenticated ? (
           <div className="flex items-center gap-4 text-sm font-medium">
             <Link to="/" className="text-slate-700 hover:text-indigo-600 flex items-center gap-1">
               <Calendar className="w-4 h-4" />
@@ -46,6 +46,18 @@ export function Navbar() {
               <LogOut className="w-4 h-4" />
               Logout
             </button>
+          </div>
+        ) : (
+          <div className="flex items-center gap-3 text-sm font-medium">
+            <Link to="/login" className="text-slate-700 hover:text-indigo-600 px-3 py-1.5">
+              Login
+            </Link>
+            <Link
+              to="/register"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded-lg"
+            >
+              Register
+            </Link>
           </div>
         )}
       </div>

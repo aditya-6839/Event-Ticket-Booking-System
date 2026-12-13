@@ -1,6 +1,8 @@
+import 'dotenv/config';
 import mongoose from 'mongoose';
 import app from '../src/app.js';
-import { env } from '../src/config/env.js';
+
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://localhost:27017/event_ticket_booking';
 
 let isConnected = false;
 
@@ -9,7 +11,7 @@ async function ensureDbConnection() {
     isConnected = true;
     return;
   }
-  await mongoose.connect(env.mongoUri);
+  await mongoose.connect(MONGO_URI);
   isConnected = true;
 }
 
