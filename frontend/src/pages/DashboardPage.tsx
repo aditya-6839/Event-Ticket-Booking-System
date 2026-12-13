@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import toast from 'react-hot-toast';
 import { Search, RotateCcw } from 'lucide-react';
 import { getEventsApi, searchEventsApi, type SearchFilters } from '../api/events.api';
 import type { EventItem } from '../types';
@@ -23,7 +24,6 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [selectedEvent, setSelectedEvent] = useState<EventItem | null>(null);
-  const [toast, setToast] = useState('');
 
   const fetchEvents = async (activeFilters?: SearchFilters) => {
     setLoading(true);
@@ -56,8 +56,7 @@ export function DashboardPage() {
 
   const handleBookingSuccess = () => {
     setSelectedEvent(null);
-    setToast('Tickets booked successfully!');
-    setTimeout(() => setToast(''), 3000);
+    toast.success('Tickets booked successfully!');
     fetchEvents(filters);
   };
 
@@ -67,12 +66,6 @@ export function DashboardPage() {
         <h1 className="text-2xl font-bold text-slate-900">Upcoming Events</h1>
         <p className="text-sm text-slate-500">Discover and book tickets for live events</p>
       </div>
-
-      {toast && (
-        <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-700 font-medium">
-          {toast}
-        </div>
-      )}
 
       <form
         onSubmit={handleSearch}
@@ -168,8 +161,7 @@ export function DashboardPage() {
               event={event}
               onBook={(evt) => {
                 if (!isAuthenticated) {
-                  setToast('Please login first to book tickets.');
-                  setTimeout(() => setToast(''), 3500);
+                  toast.error('Please login first to book tickets.');
                   return;
                 }
                 setSelectedEvent(evt);

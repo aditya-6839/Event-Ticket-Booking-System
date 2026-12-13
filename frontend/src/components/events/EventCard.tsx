@@ -20,24 +20,44 @@ export function EventCard({ event, onBook }: EventCardProps) {
   const disabled = isSoldOut || hasStarted;
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
       <div>
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <span
-            className={`text-xs font-semibold uppercase px-2.5 py-1 rounded-full ${categoryColors[event.category]}`}
-          >
-            {event.category}
-          </span>
-          <span className="text-xs font-mono text-slate-400">{event.code}</span>
-        </div>
+        {event.imageUrl ? (
+          <Link to={`/events/${event._id}`} className="block h-44 w-full overflow-hidden bg-slate-100">
+            <img
+              src={event.imageUrl}
+              alt={event.name}
+              className="w-full h-full object-cover hover:scale-105 transition duration-300"
+            />
+          </Link>
+        ) : (
+          <Link
+            to={`/events/${event._id}`}
+            className="block h-44 w-full bg-gradient-to-br from-indigo-500 to-purple-600"
+          />
+        )}
 
-        <Link to={`/events/${event._id}`} className="block group">
-          <h3 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition mb-2">
-            {event.name}
-          </h3>
-        </Link>
+        <div className="p-5 pb-0">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <span
+              className={`text-xs font-semibold uppercase px-2.5 py-1 rounded-full ${categoryColors[event.category]}`}
+            >
+              {event.category}
+            </span>
+            <span className="text-xs font-mono text-slate-400">{event.code}</span>
+          </div>
 
-        <div className="space-y-1.5 text-sm text-slate-600 mb-4">
+          <Link to={`/events/${event._id}`} className="block group">
+            <h3 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition mb-1.5">
+              {event.name}
+            </h3>
+          </Link>
+
+          {event.description && (
+            <p className="text-xs text-slate-500 line-clamp-2 mb-3">{event.description}</p>
+          )}
+
+          <div className="space-y-1.5 text-sm text-slate-600 mb-4">
           <p className="flex items-center gap-2">
             <MapPin className="w-4 h-4 text-slate-400 shrink-0" />
             <span>{event.venue}</span>
@@ -53,9 +73,10 @@ export function EventCard({ event, onBook }: EventCardProps) {
             </span>
           </p>
         </div>
+        </div>
       </div>
 
-      <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+      <div className="px-5 py-4 border-t border-slate-100 flex items-center justify-between">
         <div>
           <span className="text-xs text-slate-400 block">Price</span>
           <span className="text-lg font-bold text-slate-900">₹{event.ticketPrice}</span>

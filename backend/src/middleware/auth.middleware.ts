@@ -23,12 +23,14 @@ interface JwtPayload {
 
 export function authenticate(req: Request, _res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined;
+  const token = bearerToken || (req.cookies?.token as string | undefined);
+
+  if (!token) {
     next(new UnauthorizedError('Authentication token required'));
     return;
   }
 
-  const token = authHeader.slice(7);
   try {
     const payload = jwt.verify(token, JWT_SECRET) as JwtPayload;
     req.user = { id: payload.sub, role: payload.role };

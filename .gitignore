@@ -7,6 +7,7 @@ build/
 
 # Environment variables
 backend/.env
+frontend/.env
 
 # Test coverage & reports
 coverage/

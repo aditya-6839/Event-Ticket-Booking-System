@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { Calendar, MapPin, Ticket, User, ArrowLeft } from 'lucide-react';
 import { getEventByIdApi } from '../api/events.api';
 import type { EventItem } from '../types';
@@ -13,7 +14,6 @@ export function EventDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showBook, setShowBook] = useState(false);
-  const [toast, setToast] = useState('');
 
   const fetchEvent = async () => {
     if (!id) return;
@@ -34,8 +34,7 @@ export function EventDetailPage() {
 
   const handleBookClick = () => {
     if (!isAuthenticated) {
-      setToast('Please login first to book tickets.');
-      setTimeout(() => setToast(''), 3500);
+      toast.error('Please login first to book tickets.');
       return;
     }
     setShowBook(true);
@@ -54,17 +53,21 @@ export function EventDetailPage() {
         Back to Events
       </Link>
 
-      {toast && (
-        <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800 font-medium flex items-center justify-between">
-          <span>{toast}</span>
-          <Link to="/login" className="text-indigo-600 underline font-semibold ml-3">
-            Login
-          </Link>
-        </div>
-      )}
+      <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        {event.imageUrl ? (
+          <div className="h-64 sm:h-80 w-full bg-slate-100">
+            <img
+              src={event.imageUrl}
+              alt={event.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        ) : (
+          <div className="h-48 w-full bg-gradient-to-br from-indigo-500 to-purple-600" />
+        )}
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
-        <div className="flex items-center justify-between">
+        <div className="p-6 sm:p-8 space-y-5">
+          <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">
             {event.category}
           </span>
@@ -112,6 +115,7 @@ export function EventDetailPage() {
             {hasStarted ? 'Event started' : isSoldOut ? 'Sold out' : 'Book Tickets'}
           </button>
         </div>
+        </div>
       </div>
 
       {showBook && (
@@ -120,7 +124,7 @@ export function EventDetailPage() {
           onClose={() => setShowBook(false)}
           onSuccess={() => {
             setShowBook(false);
-            setToast('Tickets booked successfully!');
+            toast.success('Tickets booked successfully!');
             fetchEvent();
           }}
         />

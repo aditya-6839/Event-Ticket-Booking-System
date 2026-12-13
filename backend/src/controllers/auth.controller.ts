@@ -26,6 +26,12 @@ export async function register(req: Request, res: Response, next: NextFunction):
 
     const { name, email, password } = parsed.data;
     const result = await registerUser(name, email, password);
+    res.cookie('token', result.token, {
+      httpOnly: true,
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
     res.status(201).json(result);
   } catch (error) {
     next(error);
@@ -47,8 +53,19 @@ export async function login(req: Request, res: Response, next: NextFunction): Pr
 
     const { email, password } = parsed.data;
     const result = await loginUser(email, password);
+    res.cookie('token', result.token, {
+      httpOnly: true,
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
     res.status(200).json(result);
   } catch (error) {
     next(error);
   }
+}
+
+export function logout(_req: Request, res: Response): void {
+  res.clearCookie('token');
+  res.status(200).json({ message: 'Logged out' });
 }

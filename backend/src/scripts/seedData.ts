@@ -34,10 +34,16 @@ async function seedData(): Promise<void> {
     { upsert: true, returnDocument: 'after' }
   );
 
+  await Booking.deleteMany({});
+  await Event.deleteMany({});
+
   const sampleEvents = [
     {
       code: 'ROCK-01',
       name: 'Rock Night Live',
+      description: 'An electrifying evening of live rock performances featuring top indie and classic rock bands.',
+      organizer: 'LiveNation India',
+      imageUrl: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=800',
       venue: 'Main Arena, Mumbai',
       category: 'concert' as const,
       dateTime: daysFromNow(10),
@@ -48,6 +54,9 @@ async function seedData(): Promise<void> {
     {
       code: 'JAZZ-02',
       name: 'Midnight Jazz Festival',
+      description: 'Intimate late-night jazz sessions with saxophonists and acoustic ensembles.',
+      organizer: 'Blue Note Collective',
+      imageUrl: 'https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=800',
       venue: 'Blue Note Hall, Pune',
       category: 'concert' as const,
       dateTime: daysFromNow(18),
@@ -58,6 +67,9 @@ async function seedData(): Promise<void> {
     {
       code: 'TECH-01',
       name: 'AI & Cloud Summit 2027',
+      description: 'Full-day developer conference covering LLMs, distributed systems, and cloud-native architecture.',
+      organizer: 'TechConf India',
+      imageUrl: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
       venue: 'Convention Center, Bengaluru',
       category: 'conference' as const,
       dateTime: daysFromNow(25),
@@ -68,6 +80,9 @@ async function seedData(): Promise<void> {
     {
       code: 'DEV-02',
       name: 'TypeScript Conf India',
+      description: 'Deep-dive workshops and talks on TypeScript, React, and full-stack type safety.',
+      organizer: 'JS Community',
+      imageUrl: 'https://images.unsplash.com/photo-1505373877841-8d25f7d46678?w=800',
       venue: 'Tech Park Auditorium, Hyderabad',
       category: 'conference' as const,
       dateTime: daysFromNow(35),
@@ -78,6 +93,9 @@ async function seedData(): Promise<void> {
     {
       code: 'CRIC-01',
       name: 'T20 Championship Final',
+      description: 'High-stakes T20 cricket finale under floodlights with 50,000+ cheering fans.',
+      organizer: 'Premier Cricket League',
+      imageUrl: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=800',
       venue: 'National Stadium, Ahmedabad',
       category: 'sports' as const,
       dateTime: daysFromNow(14),
@@ -88,6 +106,9 @@ async function seedData(): Promise<void> {
     {
       code: 'FOOT-02',
       name: 'City Derby Match',
+      description: 'Rivalry clash between the city’s top two football clubs.',
+      organizer: 'Metro Football Association',
+      imageUrl: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=800',
       venue: 'Metro Stadium, Kolkata',
       category: 'sports' as const,
       dateTime: daysFromNow(22),
@@ -98,6 +119,9 @@ async function seedData(): Promise<void> {
     {
       code: 'THEA-01',
       name: 'Hamlet: Modern Adaptation',
+      description: 'A gripping contemporary stage adaptation of Shakespeare’s classic tragedy.',
+      organizer: 'Royal Stage Company',
+      imageUrl: 'https://images.unsplash.com/photo-1503095396549-807759245b35?w=800',
       venue: 'Royal Theatre, Delhi',
       category: 'theatre' as const,
       dateTime: daysFromNow(12),
@@ -108,6 +132,9 @@ async function seedData(): Promise<void> {
     {
       code: 'PAST-01',
       name: 'Winter Gala (Past)',
+      description: 'Past seasonal gala event.',
+      organizer: 'EventPass',
+      imageUrl: '',
       venue: 'Grand Hall, Mumbai',
       category: 'concert' as const,
       dateTime: daysFromNow(-5),
